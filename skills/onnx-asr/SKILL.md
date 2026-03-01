@@ -65,6 +65,6 @@ ffmpeg -i input_file.mp3 -ar 16000 -ac 1 converted_audio.wav
 
 ## 🩹 Self-Healing & Troubleshooting
 
--   **Installation:** If `onnx-asr` is missing: `pip install "onnx-asr[cpu,hub]"`
--   **Symlink/External Data Error:** If you see `FAIL : External data path validation failed`, upgrade onnxruntime: `pip install "onnxruntime>=1.24.2"`
+-   **Installation:** If `onnx-asr` is missing: `uv tool install "onnx-asr[gpu,hub]"`
+-   **Symlink/External Data Error:** If you see `FAIL : External data path validation failed`, upgrade onnxruntime: `uv tool upgrade "onnxruntime>=1.24.2"`
 -   **Memory Errors:** Ensure the host has enough RAM for the chosen model. Avoid instantiating multiple models concurrently.
