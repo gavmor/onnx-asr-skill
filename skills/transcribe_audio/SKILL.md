@@ -1,5 +1,5 @@
 ---
-name: onnx-asr-transcription
+name: transcribe_audio
 description: Executes high-speed, local Automatic Speech Recognition (ASR) using the pure-Python onnx-asr package. Use for transcribing audio files (.wav, .mp3, .m4a, etc.), generating subtitles with timestamps, or processing speech-to-text locally. Trigger when requested to transcribe audio, especially for privacy-sensitive or edge environments where cloud APIs are not desired.
 ---
 
@@ -29,13 +29,13 @@ onnx-asr nemo-parakeet-tdt-0.6b-v2 audio.wav
 ### 2. Long Audio Transcription (Over 20 seconds)
 Long files need Voice Activity Detection (VAD) to prevent hallucinations. Use the bundled script:
 ```bash
-python skills/onnx-asr/scripts/transcribe_long.py meeting_recording.wav
+python skills/transcribe_audio/scripts/transcribe_long.py meeting_recording.wav
 ```
 
 ### 3. Extracting Timestamps / Subtitles
 To get word-level timestamps or generate JSON metadata:
 ```bash
-python skills/onnx-asr/scripts/extract_timestamps.py interview.wav
+python skills/transcribe_audio/scripts/extract_timestamps.py interview.wav
 ```
 
 ### 4. Python API: Basic Transcription
