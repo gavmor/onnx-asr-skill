@@ -5,33 +5,66 @@ description: Executes high-speed, local Automatic Speech Recognition (ASR) using
 
 # ONNX-ASR Transcription Skill
 
-## Core Behaviors
+This skill provides practical, local speech-to-text capabilities using `onnx-asr`. 
 
-Use `onnx-asr` for efficient, hardware-agnostic speech-to-text.
+## 🎯 Menu of Models & Use Cases
 
--   **Default Model:** Always use `nemo-parakeet-tdt-0.6b-v2` for English transcription unless otherwise specified.
--   **Audio Validation:** Verify audio is 16kHz mono `.wav`. If not, use `ffmpeg` to convert it:
-    ```bash
-    ffmpeg -i input_file -ar 16000 -ac 1 converted_audio.wav
-    ```
--   **Duration Check:**
-    -   **Under 20 seconds:** Use the CLI: `onnx-asr nemo-parakeet-tdt-0.6b-v2 audio.wav`
-    -   **Over 20 seconds:** Use the bundled VAD script to prevent hallucinations: `python skills/onnx-asr/scripts/transcribe_long.py audio.wav`
--   **Timestamp Extraction:** Use the bundled script for subtitle or JSON metadata tasks: `python skills/onnx-asr/scripts/extract_timestamps.py audio.wav`
+Choose the right model based on the use case. By default, use `nemo-parakeet-tdt-0.6b-v2` for general English.
 
-## Self-Healing Protocols
+| Model | Best For | Characteristics |
+| :--- | :--- | :--- |
+| `nemo-parakeet-tdt-0.6b-v2` | General purpose English | High accuracy, fast, requires ~2.5GB RAM |
+| `nemo-canary-1b-v1` | Multi-lingual & Translation | Supports English, Spanish, German, French. Slower, higher RAM. |
+| `whisper-base.en` | Low resource English | Very fast, lower accuracy, ~500MB RAM |
+| `whisper-small` | Low resource Multi-lingual | Balanced speed/accuracy for multiple languages, ~1GB RAM |
 
--   **Symlink Bug:** If you see `FAIL : External data path validation failed`, upgrade `onnxruntime` immediately:
-    ```bash
-    pip install "onnxruntime>=1.24.2"
-    ```
--   **Dependencies:** If `onnx-asr` is missing, install it:
-    ```bash
-    pip install "onnx-asr[cpu,hub]"
-    ```
--   **Memory:** Ensure ~2.5GB RAM is available for the Parakeet model. Avoid concurrent model instantiations.
+## 🚀 Practical Examples
 
-## Reference Materials
+### 1. Quick CLI Transcription (Under 20 seconds)
+Use the CLI for short audio snippets.
+```bash
+onnx-asr nemo-parakeet-tdt-0.6b-v2 audio.wav
+```
 
--   **Benchmarking & Accuracy:** See [references/benchmarks.md](references/benchmarks.md) for Word Error Rate (WER) and Real-Time Factor (RTFx) data comparing Parakeet-TDT to Whisper.
--   **Architecture Details:** See [references/architecture.md](references/architecture.md) for information on the Token-and-Duration Transducer (TDT) and ONNX integration.
+### 2. Long Audio Transcription (Over 20 seconds)
+Long files need Voice Activity Detection (VAD) to prevent hallucinations. Use the bundled script:
+```bash
+python skills/onnx-asr/scripts/transcribe_long.py meeting_recording.wav
+```
+
+### 3. Extracting Timestamps / Subtitles
+To get word-level timestamps or generate JSON metadata:
+```bash
+python skills/onnx-asr/scripts/extract_timestamps.py interview.wav
+```
+
+### 4. Python API: Basic Transcription
+For integration into other Python scripts:
+```python
+import librosa
+from onnx_asr import ASRPipeline
+
+# Load model
+asr = ASRPipeline("nemo-parakeet-tdt-0.6b-v2")
+
+# Load audio (must be 16kHz mono)
+audio, sr = librosa.load("audio.wav", sr=16000, mono=True)
+
+# Transcribe
+text = asr.transcribe(audio)
+print(text)
+```
+
+## 🛠️ Audio Pre-processing
+
+`onnx-asr` models typically expect 16kHz mono `.wav` files. Always convert the user's audio first if you aren't sure of its format:
+
+```bash
+ffmpeg -i input_file.mp3 -ar 16000 -ac 1 converted_audio.wav
+```
+
+## 🩹 Self-Healing & Troubleshooting
+
+-   **Installation:** If `onnx-asr` is missing: `pip install "onnx-asr[cpu,hub]"`
+-   **Symlink/External Data Error:** If you see `FAIL : External data path validation failed`, upgrade onnxruntime: `pip install "onnxruntime>=1.24.2"`
+-   **Memory Errors:** Ensure the host has enough RAM for the chosen model. Avoid instantiating multiple models concurrently.
